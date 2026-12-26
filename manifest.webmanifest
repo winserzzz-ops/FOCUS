@@ -1,0 +1,9 @@
+{
+  "name": "FOCUS — время под контролем",
+  "short_name": "FOCUS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4fb",
+  "theme_color": "#f4f0ff",
+  "description": "Планирование задач, концентрация и самонаблюдение."
+}

@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0ff">
+<meta name="description" content="FOCUS — приложение для осознанного планирования и концентрации">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FOCUS — время под контролем</title>
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#29263a;--muted:#8b879b;--purple:#8667dc;--purple2:#a995f0;--pale:#eee9ff;--line:#eeeaf5;--green:#5bb99a;--shadow:0 10px 30px rgba(74,54,125,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0}.app{max-width:480px;min-height:100dvh;margin:auto;padding:22px 18px 100px;background:linear-gradient(180deg,#f7f4ff 0,#f8f7fb 36%,#f6f4fb 100%);position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 22px}.brand{font-weight:850;letter-spacing:2px;font-size:20px}.brand span{color:var(--purple)}.date{font-size:12px;color:var(--muted)}.avatar{width:39px;height:39px;border-radius:14px;background:#e9e1ff;color:#7658ce;display:grid;place-items:center;font-weight:800}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.6px}h2{font-size:17px;margin:0 0 14px}p{margin:0}.muted{color:var(--muted)}.small{font-size:12px}.screen{display:none}.screen.active{display:block}
+.hero{background:linear-gradient(135deg,#8c70df,#b09af0);color:white;border-radius:25px;padding:20px;box-shadow:0 14px 28px rgba(126,97,210,.2);position:relative;overflow:hidden;margin:20px 0 17px}.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff35;border-radius:50%;right:-48px;top:-62px;box-shadow:0 0 0 22px #ffffff0b,0 0 0 45px #ffffff0b}.hero .eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.82}.hero h2{font-size:21px;margin:7px 0}.hero p{font-size:13px;opacity:.9;max-width:250px}.hero button{margin-top:17px;background:white;color:#7557c7;padding:11px 16px;border-radius:13px;font-weight:750;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 22px}.stat,.card{background:var(--card);border:1px solid #f0edf6;border-radius:20px;padding:16px;box-shadow:var(--shadow)}.stat .value{font-size:25px;font-weight:800;margin:7px 0 1px;letter-spacing:-1px}.stat .label{font-size:12px;color:var(--muted)}.stat .icon{width:31px;height:31px;border-radius:11px;background:var(--pale);display:grid;place-items:center;color:var(--purple)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:21px 1px 12px}.link{background:none;color:var(--purple);font-size:12px;font-weight:750;padding:4px}
+.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.check{width:21px;height:21px;border:1.7px solid #c9c1dd;border-radius:7px;background:white;flex:none;color:white;display:grid;place-items:center;font-size:13px}.check.done{background:var(--purple);border-color:var(--purple)}.task-name{font-size:13px;font-weight:650;flex:1}.task-name.done{text-decoration:line-through;color:#aaa5b6}.tag{font-size:10px;padding:4px 8px;border-radius:8px;background:#f0ebff;color:#8065ce}.addrow{display:flex;gap:8px;margin-top:12px}.addrow input,.field{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfaff;outline:none;color:var(--ink)}.primary{background:var(--purple);color:white;border-radius:13px;padding:11px 15px;font-weight:750}.secondary{background:var(--pale);color:#775bc8;border-radius:13px;padding:11px 15px;font-weight:700}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(6,1fr);padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid #eeeaf5;z-index:5}.nav button{background:none;color:#aaa4b7;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px}.nav button b{font-size:19px;font-weight:500}.nav button.active{color:var(--purple);font-weight:800}
+.timer-card{text-align:center;padding:24px 16px}.ring{width:230px;height:230px;border-radius:50%;margin:22px auto;background:conic-gradient(var(--purple) var(--progress,0%),#eee9f8 0);display:grid;place-items:center;position:relative}.ring:before{content:"";position:absolute;inset:11px;background:white;border-radius:50%}.ring-inner{position:relative;z-index:1}.time{font-size:43px;font-weight:800;letter-spacing:-2px}.timer-sub{font-size:12px;color:var(--muted)}.timer-actions{display:flex;justify-content:center;gap:9px;margin-top:19px}.pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.pill{padding:8px 12px;border-radius:10px;background:#f1eef8;color:#777086;font-size:12px}.pill.active{background:#e9e1ff;color:#7658ce;font-weight:750}
+.question{padding:16px 0;border-bottom:1px solid var(--line)}.question strong{display:block;margin-bottom:10px;font-size:14px}.option{display:block;width:100%;text-align:left;background:#faf9fd;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:7px 0;color:#5e596d;font-size:13px}.option.selected{border-color:#a38ce8;background:#f1edff;color:#7658ce;font-weight:700}.result{background:#f2edff;border-radius:16px;padding:16px;margin-top:14px}.bar{height:8px;background:#eeeaf5;border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6bdc,#b39df0);border-radius:8px}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.footer-note{text-align:center;color:#aaa4b7;font-size:10px;margin:22px 0 0}
+
+/* Живые состояния и микроанимации */
+body{background:radial-gradient(circle at 12% 8%,#eee8ff 0,transparent 28%),radial-gradient(circle at 90% 45%,#e8f5f1 0,transparent 24%),var(--bg)}
+.app{box-shadow:0 0 60px #66529a12}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:active{transform:scale(.97)}
+.primary{box-shadow:0 6px 14px #8667dc35}
+.primary:hover{background:#7555ce;box-shadow:0 9px 20px #8667dc45;transform:translateY(-1px)}
+.secondary:hover,.pill:hover{background:#e7e0fa}
+.card,.stat{transition:transform .22s ease,box-shadow .22s ease}
+.card:hover,.stat:hover{box-shadow:0 14px 34px rgba(74,54,125,.12)}
+.hero{animation:rise .55s ease both}
+.screen.active{animation:fadeUp .28s ease both}
+.option{transition:all .18s ease}
+.option:hover{border-color:#b5a5e9;background:#f4f0ff;transform:translateX(2px)}
+.option.selected{box-shadow:0 4px 12px #8667dc18}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.quiz-count{font-size:12px;font-weight:800;color:var(--purple);background:#eee9ff;padding:7px 10px;border-radius:10px}
+.quiz-progress{height:7px;border-radius:9px;background:#f0edf6;overflow:hidden;margin-bottom:12px}
+.quiz-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8667dc,#65c5a6);border-radius:9px;transition:width .3s ease}
+.score-row{margin:12px 0}.score-row>div:first-child{display:flex;justify-content:space-between;font-size:12px;gap:10px}.score-row b{color:#7658ce}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Медленные, мягкие появления и премиальная пластика */
+:root{--ease-lush:cubic-bezier(.16,1,.3,1)}
+.screen.active{animation:screenLush 1.05s var(--ease-lush) both}
+.screen.active .card,.screen.active .hero,.screen.active .stat,.screen.active h1,.screen.active>p{animation:contentLush 1.15s var(--ease-lush) both}
+.screen.active .card{animation-delay:.10s}.screen.active .hero{animation-delay:.08s}
+.question{animation:questionLush .9s var(--ease-lush) both;animation-delay:calc(var(--q-index,0)*24ms)}
+.option{transition:transform .55s var(--ease-lush),background .45s ease,border-color .45s ease,box-shadow .55s var(--ease-lush)}
+.option:active{transform:scale(.985)}
+.card,.stat,.theme-card{transition:transform .65s var(--ease-lush),box-shadow .65s var(--ease-lush)}
+.card:hover,.stat:hover{transform:translateY(-2px)}
+@keyframes screenLush{0%{opacity:0;filter:blur(5px);transform:translateY(22px) scale(.99)}65%{opacity:1;filter:blur(0);transform:translateY(-2px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes contentLush{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes questionLush{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+.daily-card{background:linear-gradient(135deg,#fff,#f4efff);border-color:#e9e0ff}.daily-top{display:flex;justify-content:space-between;align-items:center}.coin-orb{width:52px;height:52px;border-radius:18px;background:linear-gradient(145deg,#f6d98c,#e7a83c);color:#fff;font-size:27px;display:grid;place-items:center;box-shadow:0 8px 18px #d99b3738}.daily-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}.daily-stats>div{background:#ffffffb8;border-radius:13px;padding:10px 6px;text-align:center}.daily-stats b{display:block;font-size:20px;color:var(--purple)}.daily-stats span{font-size:10px;color:var(--muted)}.tiny-note{font-size:10px;color:var(--muted);text-align:center;margin-top:10px}.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.theme-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}.theme-preview{height:76px;border-radius:12px;border:1px solid;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.theme-preview span{width:25px;height:25px;border-radius:9px;box-shadow:0 3px 8px #00000012}.theme-title{font-weight:800;font-size:13px;margin-bottom:2px}.theme-buy{width:100%;padding:9px 7px;margin-top:10px;font-size:11px}.nav button{transition:color .45s ease,transform .55s var(--ease-lush)}.nav button:active{transform:translateY(-3px)}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+/* Полная перекраска акцентных элементов под выбранную тему */
+:root{--accent-strong:var(--purple);--accent-soft:var(--pale);--accent-gradient:linear-gradient(135deg,var(--purple),var(--purple2));--page-gradient:linear-gradient(180deg,var(--bg),var(--bg));--accent-shadow:color-mix(in srgb,var(--purple) 22%,transparent)}
+body{background:var(--bg)!important}
+.app{background:var(--page-gradient)!important}
+.avatar,.stat .icon,.tag,.quiz-count{background:var(--accent-soft)!important;color:var(--purple)!important}
+.hero{background:var(--accent-gradient)!important;box-shadow:0 14px 28px var(--accent-shadow)!important}
+.hero button{color:var(--purple)!important}
+.primary{background:var(--purple)!important;box-shadow:0 6px 14px var(--accent-shadow)!important}
+.primary:hover{background:var(--purple2)!important;box-shadow:0 9px 20px var(--accent-shadow)!important}
+.secondary,.pill.active{background:var(--accent-soft)!important;color:var(--purple)!important}
+.secondary:hover,.pill:hover{background:var(--accent-soft)!important;filter:brightness(.97)}
+.nav button.active,.link,.brand span,.stat .icon{color:var(--purple)!important}
+.check.done{background:var(--purple)!important;border-color:var(--purple)!important}
+.option.selected{border-color:var(--purple)!important;background:var(--accent-soft)!important;color:var(--purple)!important}
+.option:hover{border-color:var(--purple)!important;background:var(--accent-soft)!important}
+.result{background:var(--accent-soft)!important}
+.bar i,.quiz-progress i{background:var(--accent-gradient)!important}
+.score-row b{color:var(--purple)!important}
+.daily-card{background:linear-gradient(135deg,var(--card),var(--accent-soft))!important;border-color:var(--line)!important}
+.daily-stats>div{background:color-mix(in srgb,var(--card) 78%,transparent)!important}
+.daily-stats b{color:var(--purple)!important}
+.ring{background:conic-gradient(var(--purple) var(--progress,0%),var(--accent-soft) 0)!important}
+.pill{background:var(--accent-soft);color:var(--muted)}
+/* Золотой цвет монет намеренно не зависит от темы */
+.coin-orb{background:linear-gradient(145deg,#f6d98c,#e7a83c)!important;color:#fff!important;box-shadow:0 8px 18px #d99b3738!important}
+@media(prefers-reduced-motion:reduce){.screen.active,.screen.active .card,.screen.active .hero,.screen.active .stat,.screen.active h1,.screen.active>p,.question{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Статистика и питомец */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:142px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}.chart-bar{width:100%;max-width:25px;min-height:4px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--purple2),var(--purple));transition:height .7s var(--ease-lush)}.chart-col span{font-size:10px;color:var(--muted)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.metric{background:var(--accent-soft);border-radius:15px;padding:13px}.metric b{font-size:22px;display:block}.metric span{font-size:11px;color:var(--muted)}
+@media(max-width:380px){.pet-widget{right:4px;width:96px;height:116px}.pet-button{width:94px;height:100px}.pet-face{width:76px;height:76px}.pet-nameplate{font-size:9px;padding:3px 8px}.pet-level{font-size:9px;padding:4px 7px}}
+/* Ежедневные задания компаньона */
+.quest-card{padding:15px}.quest-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.quest-heading b{font-size:14px}.quest-day{font-size:9px;letter-spacing:.8px;font-weight:850;color:var(--purple);background:var(--pale);padding:6px 8px;border-radius:8px}.quest-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.quest-icon{width:35px;height:35px;border-radius:12px;background:var(--pale);display:grid;place-items:center;font-size:17px;flex:none}.quest-info{flex:1;min-width:0}.quest-info b{font-size:12px;display:block}.quest-info small{font-size:10px;color:var(--muted)}.quest-reward{font-size:11px;font-weight:850;color:var(--purple);white-space:nowrap}.quest-check{font-size:12px;color:var(--green);font-weight:900}
+/* Большой живой компаньон */
+.pet-widget{position:fixed;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;width:112px;height:132px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.pet-bubble{position:absolute;top:-48px;right:0;left:auto;transform:translateY(8px);max-width:190px;width:max-content;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:17px;padding:9px 14px;font-size:12px;color:var(--ink);opacity:0;transition:.45s var(--ease-lush);text-align:center;z-index:2}
+.pet-widget.talk .pet-bubble{opacity:1;transform:translateY(0)}
+.pet-button{pointer-events:auto;position:relative;width:108px;height:112px;background:transparent;border:0;border-radius:50%;display:grid;place-items:center;isolation:isolate;overflow:visible}
+.pet-face{position:relative;z-index:2;width:88px;height:88px;display:grid;place-items:center;line-height:1;filter:drop-shadow(0 5px 5px #44365b25);transform-origin:50% 85%;animation:petBreath 3.2s ease-in-out infinite,petBlink 7s infinite}.pet-face img{width:100%;height:100%;object-fit:cover;border-radius:23px;border:2px solid #ffffffc9;box-shadow:0 5px 18px #44365b20}
+.pet-scene-glow{position:absolute;width:92px;height:66px;bottom:10px;border-radius:50%;background:radial-gradient(ellipse,#b9a5f45c,transparent 70%);z-index:0;animation:glowPulse 3s ease-in-out infinite}
+.pet-ground{position:absolute;bottom:9px;width:70px;height:12px;border-radius:50%;background:#493a681c;filter:blur(5px);z-index:1}
+.pet-level{position:absolute;right:-1px;top:2px;border-radius:20px;background:var(--purple);color:white;font-size:11px;font-weight:800;padding:5px 9px;z-index:4;box-shadow:0 4px 12px #0002}
+.pet-accessory{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:29px;z-index:3;filter:drop-shadow(0 2px 2px #0002)}
+.pet-nameplate{position:absolute;bottom:0;right:0;left:auto;transform:none;font-size:11px;font-weight:800;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;box-shadow:var(--shadow)}
+.pet-widget.action-happy .pet-face{animation:petHappy .75s ease-in-out 3}
+.pet-widget.action-sleep .pet-face{animation:petSleep 3s ease-in-out infinite}
+.pet-widget.action-curious .pet-face{animation:petCurious 1.4s ease-in-out}
+.pet-widget.action-play .pet-face{animation:petPlay 1.1s ease-in-out 2}
+.pet-modal{position:fixed;inset:0;background:#17132399;backdrop-filter:blur(9px);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+.pet-modal.open{display:flex}
+.pet-modal-card,.pet-profile-card{width:min(440px,100%);max-height:min(86dvh,760px);overflow:auto;background:var(--card);color:var(--ink);border-radius:25px;padding:22px;box-shadow:0 24px 80px #0005;animation:contentLush .8s var(--ease-lush)}
+.pet-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+.pet-choice{border:1px solid var(--line);border-radius:17px;padding:13px 6px;background:var(--bg);color:var(--ink);text-align:center}
+.pet-choice.selected{border:2px solid var(--purple);background:var(--accent-soft)}
+.pet-choice .emoji{font-size:34px;display:block;margin:0 auto 7px;width:64px;height:64px;object-fit:cover;border-radius:18px}
+.pet-choice b{font-size:12px}.pet-choice small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.pet-progress{height:9px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.pet-progress i{display:block;height:100%;background:var(--accent-gradient);border-radius:8px;transition:width .5s}
+.pet-action{font-size:11px;color:var(--muted);margin-top:8px}
+.pet-toast{position:fixed;left:50%;bottom:220px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 14px;font-size:12px;z-index:12;transition:.4s;pointer-events:none}
+.pet-toast.show{opacity:1;transform:translate(-50%,0)}
+.pet-profile-card{position:relative}
+.pet-close{position:absolute;right:16px;top:14px;background:var(--accent-soft);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:16px}
+.pet-profile-hero{display:flex;align-items:center;gap:18px;padding:10px 0 18px}
+.pet-profile-orb{width:112px;height:112px;border-radius:30px;background:var(--accent-soft);display:grid;place-items:center;font-size:76px;overflow:hidden;filter:drop-shadow(0 5px 5px #0001)}.pet-profile-orb img{width:100%;height:100%;object-fit:cover}
+.pet-profile-level{font-size:12px;color:var(--purple);font-weight:800;margin-top:4px}
+.pet-growth{padding:15px;background:var(--bg);border:1px solid var(--line);border-radius:17px}
+.pet-growth-head,.pet-outfits-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.pet-outfits-head{margin:20px 0 10px}
+.pet-outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pet-outfit{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 4px;text-align:center;font-size:11px}
+.pet-outfit .outfit-icon{display:block;font-size:27px;margin-bottom:4px}
+.pet-outfit:disabled{opacity:.38;cursor:not-allowed}
+.pet-outfit.equipped{border:2px solid var(--purple);background:var(--accent-soft)}
+@keyframes petBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.035)}}
+@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes petHappy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-23px) rotate(-9deg)}50%{transform:translateY(-4px) rotate(8deg)}75%{transform:translateY(-18px) rotate(-5deg)}}
+@keyframes petSleep{0%,100%{transform:rotate(0) translateY(0);filter:brightness(.88)}50%{transform:rotate(-7deg) translateY(5px);filter:brightness(.8)}}
+@keyframes petCurious{0%,100%{transform:rotate(0)}35%{transform:rotate(13deg) translateY(-7px)}70%{transform:rotate(-9deg)}}
+@keyframes petPlay{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-14px) rotate(-12deg)}75%{transform:translateX(14px) rotate(12deg)}}
+@keyframes petBlink{0%,44%,48%,100%{filter:drop-shadow(0 10px 7px #44365b25)}46%{filter:brightness(.8) drop-shadow(0 10px 7px #44365b25)}}
+@media(max-width:480px){.pet-widget{height:150px;bottom:calc(64px + env(safe-area-inset-bottom))}.pet-button{height:132px;width:138px}.pet-face{font-size:96px}.pet-toast{bottom:225px}}
+@media(prefers-reduced-motion:reduce){.pet-face,.pet-scene-glow{animation:none!important}}
+
+/* Прозрачные питомцы и заметная эволюция */
+.pet-face{display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 7px 8px #44365b30);animation:petIdleLife 3.6s ease-in-out infinite,petBlink 7s infinite;}
+.pet-face img{width:100%;height:100%;object-fit:contain;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;animation:petImageFloat 3.6s ease-in-out infinite;transform-origin:50% 90%;}
+.pet-widget[data-stage="baby"] .pet-face{filter:drop-shadow(0 4px 4px #44365b24);}
+.pet-widget[data-stage="growing"] .pet-face{filter:drop-shadow(0 6px 6px #8b6bdd45);}
+.pet-widget[data-stage="teen"] .pet-face{filter:drop-shadow(0 7px 8px #8b6bdd55);}
+.pet-widget[data-stage="adult"] .pet-face,.pet-widget[data-stage="legend"] .pet-face{filter:drop-shadow(0 9px 10px #8b6bdd65);}
+.pet-widget[data-stage="legend"] .pet-scene-glow{background:radial-gradient(ellipse,#f4c96c88,#b9a5f455,transparent 72%);}
+.pet-scene-glow{width:104px;height:72px;}
+.pet-profile-orb{background:transparent!important;border-radius:0;overflow:visible;}
+.pet-profile-orb img{object-fit:contain;background:transparent;border-radius:0;width:100%;height:100%;}
+.pet-choice .emoji{object-fit:contain;background:transparent;border-radius:0;}
+.pet-accessory{pointer-events:none;}
+@keyframes petImageFloat{0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}28%{transform:translateY(-3px) rotate(1.4deg) scale(1.025)}55%{transform:translateY(-1px) rotate(0) scale(1.01)}78%{transform:translateY(-4px) rotate(-1deg) scale(1.025)}}
+@keyframes petIdleLife{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.025)}}
+.pet-widget.action-happy .pet-face img{animation:petImageHop .72s ease-in-out 3;}
+@keyframes petImageHop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-13px) scale(1.06,.96)}65%{transform:translateY(0) scale(.96,1.04)}}
+@media(prefers-reduced-motion:reduce){.pet-face img{animation:none!important}}
+
+
+/* Уникальная пластика каждого компаньона */
+.pet-face{animation:none!important;overflow:visible;}
+.pet-face img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center bottom;filter:drop-shadow(0 5px 6px #30244a22);background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform-origin:50% 88%;will-change:transform;}
+.pet-widget[data-pet="fox"] .pet-face img{animation:foxIdle 3.8s ease-in-out infinite;}
+.pet-widget[data-pet="owl"] .pet-face img{animation:owlIdle 4.6s ease-in-out infinite;}
+.pet-widget[data-pet="blob"] .pet-face img{animation:blobIdle 2.8s ease-in-out infinite;}
+.pet-widget.action-happy[data-pet="fox"] .pet-face img{animation:foxHappy .72s ease-in-out 3;}
+.pet-widget.action-happy[data-pet="owl"] .pet-face img{animation:owlHappy .82s ease-in-out 3;}
+.pet-widget.action-happy[data-pet="blob"] .pet-face img{animation:blobHappy .68s ease-in-out 3;}
+.pet-widget.action-curious[data-pet="fox"] .pet-face img{animation:foxCurious 1.35s ease-in-out;}
+.pet-widget.action-curious[data-pet="owl"] .pet-face img{animation:owlCurious 1.35s ease-in-out;}
+.pet-widget.action-curious[data-pet="blob"] .pet-face img{animation:blobCurious 1.2s ease-in-out;}
+.pet-widget.action-play[data-pet="fox"] .pet-face img{animation:foxPlay 1.15s ease-in-out 2;}
+.pet-widget.action-play[data-pet="owl"] .pet-face img{animation:owlPlay 1.15s ease-in-out 2;}
+.pet-widget.action-play[data-pet="blob"] .pet-face img{animation:blobPlay 1.15s ease-in-out 2;}
+.pet-widget.action-sleep .pet-face img{animation:petDoze 3.4s ease-in-out infinite!important;}
+.pet-widget[data-stage="baby"] .pet-face img{filter:drop-shadow(0 3px 3px #30244a18) saturate(.94);}
+.pet-widget[data-stage="growing"] .pet-face img{filter:drop-shadow(0 4px 5px #8b6bdd35);}
+.pet-widget[data-stage="teen"] .pet-face img{filter:drop-shadow(0 6px 7px #8b6bdd45) saturate(1.04);}
+.pet-widget[data-stage="adult"] .pet-face img,.pet-widget[data-stage="legend"] .pet-face img{filter:drop-shadow(0 8px 9px #8b6bdd55) saturate(1.08);}
+.pet-widget[data-stage="legend"] .pet-scene-glow{background:radial-gradient(ellipse,#f4c96c99,#b9a5f466,transparent 72%);}
+.pet-widget.level-up .pet-scene-glow{animation:levelUpGlow .45s ease-in-out 3;}
+@keyframes levelUpGlow{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.35)}}
+.pet-profile-orb{display:grid;place-items:center;overflow:visible;}
+.pet-profile-orb img{width:100%;height:100%;object-fit:contain;background:transparent;border-radius:0;animation:profilePetFloat 3.8s ease-in-out infinite;}
+.pet-choice .emoji{object-fit:contain;background:transparent;border-radius:0;}
+.pet-fallback{font-size:46px;line-height:1;display:grid;place-items:center;width:100%;height:100%;}
+@keyframes foxIdle{0%,100%{transform:translateY(0) rotate(-1deg)}28%{transform:translateY(-3px) rotate(1deg)}52%{transform:translateY(0) rotate(0)}76%{transform:translateY(-2px) rotate(-1.5deg)}}
+@keyframes foxHappy{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-13px) rotate(-7deg) scale(1.04,.97)}48%{transform:translateY(0) rotate(4deg) scale(.97,1.04)}72%{transform:translateY(-8px) rotate(5deg)} }
+@keyframes foxCurious{0%,100%{transform:rotate(0)}30%{transform:rotate(9deg) translateY(-3px)}65%{transform:rotate(-7deg)}}
+@keyframes foxPlay{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7px) rotate(-8deg)}50%{transform:translateY(-8px) rotate(4deg)}75%{transform:translateX(7px) rotate(8deg)}}
+@keyframes owlIdle{0%,100%{transform:translateY(0) rotate(-1.2deg)}35%{transform:translateY(-2px) rotate(2.5deg)}70%{transform:translateY(0) rotate(-2deg)}}
+@keyframes owlHappy{0%,100%{transform:translateY(0) rotate(0) scale(1)}20%{transform:translateY(-9px) rotate(-7deg) scale(1.02)}40%{transform:translateY(-3px) rotate(7deg)}60%{transform:translateY(-11px) rotate(-5deg)}80%{transform:translateY(0) rotate(4deg)}}
+@keyframes owlCurious{0%,100%{transform:rotate(0)}35%{transform:rotate(12deg) translateY(-3px)}70%{transform:rotate(-10deg)}}
+@keyframes owlPlay{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-10deg)}50%{transform:translateY(-1px) rotate(10deg)}75%{transform:translateY(-6px) rotate(-8deg)}}
+@keyframes blobIdle{0%,100%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-2px) scale(1.025,.98)}55%{transform:translateY(0) scale(.99,1.02)}80%{transform:translateY(-3px) scale(1.02,.99)}}
+@keyframes blobHappy{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-15px) scale(1.08,.91)}55%{transform:translateY(0) scale(.92,1.09)}78%{transform:translateY(-8px) scale(1.04,.97)}}
+@keyframes blobCurious{0%,100%{transform:rotate(0) scale(1)}40%{transform:rotate(8deg) scale(1.04,.97)}75%{transform:rotate(-7deg) scale(.98,1.03)}}
+@keyframes blobPlay{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-8px) scale(1.06,.94)}50%{transform:translateY(0) scale(.94,1.06)}75%{transform:translateY(-5px) scale(1.03,.97)}}
+@keyframes petDoze{0%,100%{transform:translateY(1px) rotate(-3deg) scaleY(.97);filter:brightness(.92)}50%{transform:translateY(4px) rotate(2deg) scaleY(.94);filter:brightness(.84)}}
+@keyframes profilePetFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.pet-face img,.pet-profile-orb img{animation:none!important}}
+
+
+/* Одежда закреплена непосредственно на теле компаньона */
+.pet-face{position:relative;isolation:isolate;}
+.pet-face .pet-accessory{position:absolute;z-index:6;pointer-events:none;line-height:1;
+  left:50%;top:2%;transform:translateX(-50%);font-size:calc(var(--pet-size)*.30);
+  filter:drop-shadow(0 2px 2px #30244a35);white-space:nowrap;}
+.pet-face .pet-accessory.outfit-cap{top:-5%;left:55%;font-size:calc(var(--pet-size)*.34);transform:translateX(-50%) rotate(-10deg)}
+.pet-face .pet-accessory.outfit-bow{top:15%;left:50%;font-size:calc(var(--pet-size)*.32);}
+.pet-face .pet-accessory.outfit-crown{top:-11%;left:50%;font-size:34%;}
+.pet-face .pet-accessory.outfit-scarf{top:58%;left:50%;font-size:calc(var(--pet-size)*.35);}
+.pet-face .pet-accessory.outfit-star{top:5%;left:79%;font-size:calc(var(--pet-size)*.28);}
+.pet-face .pet-accessory{animation:petAccessoryBob 3.4s ease-in-out infinite;}
+.pet-widget.action-happy .pet-face .pet-accessory{animation:petAccessoryHop .72s ease-in-out 3;}
+@keyframes petAccessoryBob{0%,100%{translate:0 0}50%{translate:0 -2px}}
+@keyframes petAccessoryHop{0%,100%{translate:0 0}35%{translate:0 -5px}65%{translate:0 0}}
+.pet-accessory#petAccessory{display:none!important}
+@media(prefers-reduced-motion:reduce){.pet-face .pet-accessory{animation:none!important}}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div><div class="brand">FOC<span>U</span>S</div><div class="date" id="today"></div></div><div class="avatar" onclick="show('shop')" title="Фокус-коины">◈</div></header>
+ <main>
+  <section class="screen active" id="home">
+   <div><div class="muted small">Привет! 👋</div><h1>Время вернуть себе<br>контроль.</h1><p class="muted small">Маленькие шаги тоже ведут к результату.</p></div>
+   <div class="hero"><div class="eyebrow">ТВОЙ ФОКУС СЕГОДНЯ</div><h2>Начни с одного дела</h2><p>Не обязательно сделать всё сразу. Выбери одну задачу и удели ей немного времени.</p><button onclick="show('focus')">Начать фокус-сессию →</button></div>
+   <div class="grid">
+    <div class="stat"><div class="icon">◷</div><div class="value" id="focusStat">0 мин</div><div class="label">Время фокуса сегодня</div></div>
+    <div class="stat"><div class="icon">✓</div><div class="value" id="doneStat">0</div><div class="label">Выполнено задач</div></div>
+   </div>
+   <div class="card reward-home" style="margin:0 0 16px;cursor:pointer" onclick="show('shop')"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="small muted">ТВОЯ СЕРИЯ ПОСЕЩЕНИЙ</div><div style="font-size:21px;font-weight:850;margin:3px 0"><span id="homeStreak">0</span> 🔥 дней подряд</div><div class="small muted">Баланс: <b id="homeCoins">0</b> ◈ фокус-коинов</div></div><div class="coin-orb">◈</div></div></div>
+   <div class="section-head"><h2>Мои задачи</h2><button class="link" onclick="show('tasks')">Все задачи →</button></div>
+   <div class="card" id="homeTasks"></div>
+   <div class="section-head"><h2>Небольшая мысль</h2></div>
+   <div class="card"><p style="font-weight:700;font-size:14px">«Начать — уже половина дела»</p><p class="muted small" style="margin-top:6px">Попробуй уделить задаче всего 5 минут. После начала часто становится легче продолжить.</p></div>
+  </section>
+  <section class="screen" id="tasks">
+   <h1>Мои задачи</h1><p class="muted small">Разбей большие дела на понятные шаги.</p>
+   <div class="card quest-card" style="margin-top:16px"><div class="quest-heading"><div><b>✨ Задания для роста</b><div class="small muted">Выполняй ежедневные цели и получай бонусный XP</div></div><span class="quest-day">СЕГОДНЯ</span></div><div id="dailyQuests"></div></div>
+   <div class="card" style="margin-top:12px"><div class="addrow"><input id="taskInput" placeholder="Например, повторить тему..."><button class="primary" onclick="addTask()">Добавить</button></div><div id="taskList" style="margin-top:10px"></div></div>
+  </section>
+  <section class="screen" id="focus">
+   <h1>Время фокуса</h1><p class="muted small">Выбери длительность и сосредоточься на одном деле.</p>
+   <div class="card timer-card" style="margin-top:18px"><div class="pills"><button class="pill active" data-min="25" onclick="setMinutes(25,this)">25 мин</button><button class="pill" data-min="15" onclick="setMinutes(15,this)">15 мин</button><button class="pill" data-min="5" onclick="setMinutes(5,this)">5 мин</button></div>
+    <div class="ring" id="ring"><div class="ring-inner"><div class="time" id="timer">25:00</div><div class="timer-sub" id="timerStatus">ГОТОВ К ФОКУСУ</div></div></div>
+    <div class="timer-actions"><button class="primary" id="startBtn" onclick="toggleTimer()">Начать</button><button class="secondary" onclick="resetTimer()">Сбросить</button></div>
+   </div><p class="footer-note">Можно сделать паузу в любой момент. Отдых — тоже часть продуктивности.</p>
+  </section>
+  <section class="screen" id="insights">
+   <h1>Разобраться в причинах</h1><p class="muted small">Небольшая анкета для самонаблюдения — это не медицинская диагностика.</p>
+   <div class="card" style="margin-top:18px" id="quiz">
+    <div class="quiz-top"><div><strong>Твой мини-разбор</strong><p class="muted small">25 вопросов · около 5 минут</p></div><span class="quiz-count" id="quizCount">0/25</span></div>
+    <div class="quiz-progress"><i id="quizProgress"></i></div>
+    <div class="question"><strong>1. В какой момент чаще всего откладываешь дело?</strong>
+      <button class="option" data-q="0" data-v="unclear">Когда не понимаю, с чего начать</button>
+      <button class="option" data-q="0" data-v="fear">Когда боюсь ошибиться</button>
+      <button class="option" data-q="0" data-v="distraction">Когда рядом телефон или много вкладок</button>
+      <button class="option" data-q="0" data-v="tired">Когда уже устал(а)</button>
+    </div>
+    <div class="question"><strong>2. Какая мысль чаще появляется перед началом?</strong>
+      <button class="option" data-q="1" data-v="unclear">«Слишком сложно, разберусь потом»</button>
+      <button class="option" data-q="1" data-v="fear">«Нужно сделать идеально»</button>
+      <button class="option" data-q="1" data-v="distraction">«Сначала быстро посмотрю кое-что»</button>
+      <button class="option" data-q="1" data-v="tired">«У меня нет на это энергии»</button>
+    </div>
+    <div class="question"><strong>3. Что обычно происходит, когда задача большая?</strong>
+      <button class="option" data-q="2" data-v="unclear">Трудно выделить первый шаг</button>
+      <button class="option" data-q="2" data-v="fear">Боюсь не справиться с объёмом</button>
+      <button class="option" data-q="2" data-v="distraction">Переключаюсь на более интересное</button>
+      <button class="option" data-q="2" data-v="tired">Откладываю, потому что перегружен(а)</button>
+    </div>
+    <div class="question"><strong>4. Что чаще всего сбивает тебя во время работы?</strong>
+      <button class="option" data-q="3" data-v="unclear">Неясно, что делать дальше</button>
+      <button class="option" data-q="3" data-v="fear">Сомнения, достаточно ли хорошо получается</button>
+      <button class="option" data-q="3" data-v="distraction">Сообщения, соцсети и другие отвлечения</button>
+      <button class="option" data-q="3" data-v="tired">Усталость и снижение концентрации</button>
+    </div>
+    <div class="question"><strong>5. Как ты относишься к черновикам и ошибкам?</strong>
+      <button class="option" data-q="4" data-v="unclear">Не начинаю, пока неясен весь план</button>
+      <button class="option" data-q="4" data-v="fear">Стараюсь избежать ошибок любой ценой</button>
+      <button class="option" data-q="4" data-v="distraction">Быстро теряю интерес и переключаюсь</button>
+      <button class="option" data-q="4" data-v="tired">Нет сил возвращаться и исправлять</button>
+    </div>
+    <div class="question"><strong>6. Что помогает тебе продвинуться?</strong>
+      <button class="option" data-q="5" data-v="unclear">Чёткий список маленьких шагов</button>
+      <button class="option" data-q="5" data-v="fear">Разрешение сделать сначала неидеально</button>
+      <button class="option" data-q="5" data-v="distraction">Тихое место и меньше уведомлений</button>
+      <button class="option" data-q="5" data-v="tired">Перерыв и более реалистичный объём</button>
+    </div>
+    <div class="question"><strong>7. Когда дедлайн приближается, ты чаще…</strong>
+      <button class="option" data-q="6" data-v="unclear">Пытаюсь понять, за что взяться первым</button>
+      <button class="option" data-q="6" data-v="fear">Переживаю из-за качества результата</button>
+      <button class="option" data-q="6" data-v="distraction">Отвлекаюсь, хотя понимаю срочность</button>
+      <button class="option" data-q="6" data-v="tired">Чувствую сильную перегруженность</button>
+    </div>
+    <div class="question"><strong>8. Что хотелось бы изменить в своём подходе?</strong>
+      <button class="option" data-q="7" data-v="unclear">Лучше планировать первые шаги</button>
+      <button class="option" data-q="7" data-v="fear">Спокойнее относиться к ошибкам</button>
+      <button class="option" data-q="7" data-v="distraction">Меньше отвлекаться</button>
+      <button class="option" data-q="7" data-v="tired">Оставлять время на отдых</button>
+    </div>
+    <div class="question"><strong>9. Когда открываешь список дел, что чувствуешь в первую очередь?</strong>
+      <button class="option" data-q="8" data-v="unclear">Не понимаю, какое дело главное</button>
+      <button class="option" data-q="8" data-v="fear">Боюсь, что не справлюсь</button>
+      <button class="option" data-q="8" data-v="distraction">Хочется заняться чем-то другим</button>
+      <button class="option" data-q="8" data-v="tired">Чувствую усталость ещё до начала</button>
+    </div>
+    <div class="question"><strong>10. Насколько понятен следующий шаг в твоей задаче?</strong>
+      <button class="option" data-q="9" data-v="unclear">Часто совсем не понятен</button>
+      <button class="option" data-q="9" data-v="fear">Понимаю, но боюсь сделать неверно</button>
+      <button class="option" data-q="9" data-v="distraction">Понимаю, но легко отвлекаюсь</button>
+      <button class="option" data-q="9" data-v="tired">Понимаю, но не хватает сил</button>
+    </div>
+    <div class="question"><strong>11. Что происходит, если что-то не получается с первого раза?</strong>
+      <button class="option" data-q="10" data-v="unclear">Теряюсь и не знаю, как продолжить</button>
+      <button class="option" data-q="10" data-v="fear">Сильно переживаю из-за ошибки</button>
+      <button class="option" data-q="10" data-v="distraction">Бросаю и переключаюсь</button>
+      <button class="option" data-q="10" data-v="tired">Делаю паузу, потому что выдыхаюсь</button>
+    </div>
+    <div class="question"><strong>12. Как часто ты проверяешь уведомления во время дела?</strong>
+      <button class="option" data-q="11" data-v="unclear">Проверяю, когда не знаю, что дальше</button>
+      <button class="option" data-q="11" data-v="fear">Проверяю, чтобы отвлечься от волнения</button>
+      <button class="option" data-q="11" data-v="distraction">Очень часто, почти автоматически</button>
+      <button class="option" data-q="11" data-v="tired">Редко, но внимание всё равно устаёт</button>
+    </div>
+    <div class="question"><strong>13. Что сложнее всего в начале большого проекта?</strong>
+      <button class="option" data-q="12" data-v="unclear">Составить понятный план</button>
+      <button class="option" data-q="12" data-v="fear">Допустить, что сначала будет неидеально</button>
+      <button class="option" data-q="12" data-v="distraction">Не уйти в другие занятия</button>
+      <button class="option" data-q="12" data-v="tired">Найти силы на первый шаг</button>
+    </div>
+    <div class="question"><strong>14. Как ты обычно оцениваешь свой прогресс?</strong>
+      <button class="option" data-q="13" data-v="unclear">Не вижу конкретных этапов</button>
+      <button class="option" data-q="13" data-v="fear">Замечаю в основном недочёты</button>
+      <button class="option" data-q="13" data-v="distraction">Сравниваю себя с другими и теряю интерес</button>
+      <button class="option" data-q="13" data-v="tired">Кажется, что двигаюсь слишком медленно</button>
+    </div>
+    <div class="question"><strong>15. Что чаще мешает вернуться к задаче после перерыва?</strong>
+      <button class="option" data-q="14" data-v="unclear">Забываю, на чём остановился(ась)</button>
+      <button class="option" data-q="14" data-v="fear">Кажется, что продолжать нужно идеально</button>
+      <button class="option" data-q="14" data-v="distraction">Затягиваю перерыв и отвлекаюсь</button>
+      <button class="option" data-q="14" data-v="tired">Не успеваю восстановить энергию</button>
+    </div>
+    <div class="question"><strong>16. Как ты выбираешь, за что взяться первым?</strong>
+      <button class="option" data-q="15" data-v="unclear">Выбор слишком большой и непонятный</button>
+      <button class="option" data-q="15" data-v="fear">Боюсь выбрать не самое важное</button>
+      <button class="option" data-q="15" data-v="distraction">Выбираю то, что интереснее прямо сейчас</button>
+      <button class="option" data-q="15" data-v="tired">Выбираю по силам, но сил мало</button>
+    </div>
+    <div class="question"><strong>17. Что происходит, когда задача кажется скучной?</strong>
+      <button class="option" data-q="16" data-v="unclear">Не вижу её структуру и смысл</button>
+      <button class="option" data-q="16" data-v="fear">Переживаю, что сделаю её плохо</button>
+      <button class="option" data-q="16" data-v="distraction">Ищу более интересное занятие</button>
+      <button class="option" data-q="16" data-v="tired">Быстро устаю от однообразия</button>
+    </div>
+    <div class="question"><strong>18. Насколько легко тебе оценить, сколько времени займёт дело?</strong>
+      <button class="option" data-q="17" data-v="unclear">Трудно разбить его на этапы</button>
+      <button class="option" data-q="17" data-v="fear">Боюсь ошибиться в оценке</button>
+      <button class="option" data-q="17" data-v="distraction">Недооцениваю отвлечения</button>
+      <button class="option" data-q="17" data-v="tired">Не учитываю время на отдых</button>
+    </div>
+    <div class="question"><strong>19. Что чаще всего происходит вечером?</strong>
+      <button class="option" data-q="18" data-v="unclear">Остаются незаконченные непонятные задачи</button>
+      <button class="option" data-q="18" data-v="fear">Думаю о том, что мог(ла) сделать лучше</button>
+      <button class="option" data-q="18" data-v="distraction">Жалею о времени на отвлечения</button>
+      <button class="option" data-q="18" data-v="tired">Чувствую, что день был слишком насыщенным</button>
+    </div>
+    <div class="question"><strong>20. Как ты реагируешь на большое количество мелких дел?</strong>
+      <button class="option" data-q="19" data-v="unclear">Не знаю, как их сгруппировать</button>
+      <button class="option" data-q="19" data-v="fear">Боюсь что-нибудь забыть или сделать неверно</button>
+      <button class="option" data-q="19" data-v="distraction">Перескакиваю между ними</button>
+      <button class="option" data-q="19" data-v="tired">Быстро ощущаю перегрузку</button>
+    </div>
+    <div class="question"><strong>21. Что помогает тебе удерживать внимание?</strong>
+      <button class="option" data-q="20" data-v="unclear">Пошаговый план перед глазами</button>
+      <button class="option" data-q="20" data-v="fear">Понимание, что можно ошибаться</button>
+      <button class="option" data-q="20" data-v="distraction">Убранные отвлекающие факторы</button>
+      <button class="option" data-q="20" data-v="tired">Короткие отрезки с перерывами</button>
+    </div>
+    <div class="question"><strong>22. Как часто ты откладываешь отдых?</strong>
+      <button class="option" data-q="21" data-v="unclear">Не понимаю, когда лучше сделать паузу</button>
+      <button class="option" data-q="21" data-v="fear">Считаю, что сначала всё должно быть идеально</button>
+      <button class="option" data-q="21" data-v="distraction">Забываю о времени из-за переключений</button>
+      <button class="option" data-q="21" data-v="tired">Часто продолжаю даже уставшим(ей)</button>
+    </div>
+    <div class="question"><strong>23. Что труднее всего при завершении задачи?</strong>
+      <button class="option" data-q="22" data-v="unclear">Неясно, что считать готовым</button>
+      <button class="option" data-q="22" data-v="fear">Хочется бесконечно улучшать результат</button>
+      <button class="option" data-q="22" data-v="distraction">Теряю интерес на последнем этапе</button>
+      <button class="option" data-q="22" data-v="tired">Не хватает энергии на финальные шаги</button>
+    </div>
+    <div class="question"><strong>24. Если план на день нарушился, ты…</strong>
+      <button class="option" data-q="23" data-v="unclear">Не знаю, как перестроить оставшиеся дела</button>
+      <button class="option" data-q="23" data-v="fear">Расстраиваюсь, что всё пошло неидеально</button>
+      <button class="option" data-q="23" data-v="distraction">Переключаюсь на случайные занятия</button>
+      <button class="option" data-q="23" data-v="tired">Стараюсь снизить нагрузку, потому что устал(а)</button>
+    </div>
+    <div class="question"><strong>25. Какой формат поддержки был бы полезнее?</strong>
+      <button class="option" data-q="24" data-v="unclear">Подсказка с первым конкретным шагом</button>
+      <button class="option" data-q="24" data-v="fear">Напоминание, что черновик — это нормально</button>
+      <button class="option" data-q="24" data-v="distraction">Тихий режим и защита от отвлечений</button>
+      <button class="option" data-q="24" data-v="tired">Гибкий план с паузами</button>
+    </div>
+    <button class="primary" style="width:100%;margin-top:14px" onclick="showResult()">Посмотреть результат ✨</button><button class="link" style="width:100%;margin-top:8px" onclick="resetQuiz()">Сбросить ответы</button><div id="quizResult"></div>
+   </div>
+  </section>
+  <section class="screen" id="stats">
+   <h1>Статистика</h1><p class="muted small">Смотри, как постепенно складываются твои усилия.</p>
+   <div class="metric-grid">
+    <div class="metric"><b id="weekFocus">0 мин</b><span>Фокус за 7 дней</span></div>
+    <div class="metric"><b id="weekTasks">0</b><span>Задач выполнено</span></div>
+    <div class="metric"><b id="weekSessions">0</b><span>Фокус-сессий</span></div>
+    <div class="metric"><b id="weekDays">0/7</b><span>Активных дней</span></div>
+   </div>
+   <div class="card" style="margin-top:14px"><div class="section-head" style="margin-top:0"><h2>Фокус за неделю</h2><span class="small muted">минуты</span></div><div id="weekChart" class="chart-bars"></div></div>
+   <div class="card" style="margin-top:12px"><h2>Твой ритм</h2><div id="productivityText" class="small muted">Начни с небольшой задачи — здесь появится твоя динамика.</div></div>
+   <div class="card" style="margin-top:12px"><h2>Уровень и опыт</h2><div style="display:flex;justify-content:space-between;align-items:center"><b id="levelLabel">Уровень 1</b><span class="small muted" id="xpLabel">0 XP</span></div><div class="pet-progress"><i id="xpBar" style="width:0%"></i></div><p class="pet-action" id="xpNext">До следующего уровня: 100 XP</p></div>
+  </section>
+  <section class="screen" id="shop">
+   <h1>Магазин оформления</h1><p class="muted small">Заходи каждый день, собирай фокус-коины и выбирай настроение приложения.</p>
+   <div class="card daily-card" style="margin-top:18px"><div class="daily-top"><div><div class="small muted">ЕЖЕДНЕВНАЯ НАГРАДА</div><h2 style="margin:4px 0">Твой ежедневный бонус</h2><p class="small muted" id="dailyMessage">Загружаем награду…</p></div><div class="coin-orb">◈</div></div><div class="daily-stats"><div><b id="streakValue">0</b><span>дней подряд</span></div><div><b id="coinValue">0</b><span>фокус-коинов</span></div><div><b id="rewardValue">+10</b><span>сегодня</span></div></div><button class="primary" id="claimBtn" style="width:100%;margin-top:14px" onclick="claimDaily()">Забрать награду · +10 ◈</button><p class="tiny-note">Серия не ограничена по длине. За каждые 7 дней подряд — ещё +20 коинов.</p></div>
+   <div class="section-head"><h2>Темы приложения</h2><span class="small muted">Покупай и применяй</span></div><div id="themeShop" class="theme-grid"></div>
+  </section>
+ </main>
+</div>
+<nav class="nav">
+ <button class="active" data-screen="home" onclick="show('home')"><b>⌂</b>Главная</button>
+ <button data-screen="tasks" onclick="show('tasks')"><b>☷</b>Задачи</button>
+ <button data-screen="focus" onclick="show('focus')"><b>◷</b>Фокус</button>
+ <button data-screen="stats" onclick="show('stats')"><b>▥</b>Статистика</button>
+ <button data-screen="insights" onclick="show('insights')"><b>✧</b>Причины</button>
+ <button data-screen="shop" onclick="show('shop')"><b>◈</b>Награды</button>
+</nav>
+<div class="pet-widget" id="petWidget">
+ <div class="pet-bubble" id="petBubble">Ты справишься! По одному шагу ✨</div>
+ <button class="pet-button" onclick="openPetProfile()" aria-label="Открыть питомца">
+  <span class="pet-scene-glow"></span><span class="pet-face" id="petFace">🦊</span>
+  <span class="pet-accessory" id="petAccessory"></span><span class="pet-level" id="petLevel">ур. 1</span>
+  <span class="pet-ground"></span>
+ </button>
+ <div class="pet-nameplate" id="petNameplate">Твой Фокси</div>
+</div>
+<div class="pet-toast" id="petToast"></div>
+<div class="pet-modal" id="petModal"><div class="pet-modal-card"><div class="small muted">ТВОЙ МАЛЕНЬКИЙ СПУТНИК</div><h1 style="font-size:22px;margin-top:7px">Выбери питомца</h1><p class="small muted">Он будет жить рядом с тобой, расти вместе с тобой и радоваться твоим успехам.</p><div class="pet-choices" id="petChoices"></div><button class="primary" id="choosePetBtn" style="width:100%" onclick="confirmPet()" disabled>Выбрать питомца</button></div></div>
+<div class="pet-modal" id="petProfile" onclick="if(event.target===this)closePetProfile()">
+ <div class="pet-profile-card">
+  <button class="pet-close" onclick="closePetProfile()">✕</button>
+  <div class="pet-profile-hero"><div class="pet-profile-orb" id="profilePetFace">🦊</div><div><div class="small muted">ТВОЙ КОМПАНЬОН</div><h1 id="profilePetName">Фокси</h1><div class="pet-profile-level" id="profileLevel">Уровень 1</div></div></div>
+  <div class="pet-growth"><div class="pet-growth-head"><b>🌱 Рост питомца</b><span id="profileXpText">0 / 100 XP</span></div><div class="pet-progress"><i id="profileXpBar" style="width:0%"></i></div><div class="pet-action" id="profileGrowthHint">Выполняй задачи и фокус-сессии, чтобы питомец рос.</div></div>
+  <div class="pet-outfits-head"><b>🎀 Гардероб</b><span class="small muted">Открывается с уровнями</span></div>
+  <div class="pet-outfits" id="petOutfits"></div>
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openPetPicker();closePetProfile()">Сменить питомца</button>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=localDateKey();
+let tasks=JSON.parse(localStorage.getItem('focus_tasks')||'[]');
+let focusMinutes=Number(localStorage.getItem('focus_minutes_'+todayKey)||0);
+let doneToday=Number(localStorage.getItem('focus_done_'+todayKey)||0);
+let answers={};
+const historyData=JSON.parse(localStorage.getItem('focus_history')||'{}');
+let xpData=JSON.parse(localStorage.getItem('focus_xp')||'{"xp":0}');
+let petData=JSON.parse(localStorage.getItem('focus_pet')||'null');
+const pets=[{id:'fox',name:'Фокси',emoji:'🦊',image:'pet_0.png',desc:'Любит маленькие победы'},{id:'blob',name:'Плюм',emoji:'🫧',image:'pet_1.png',desc:'Мягкий и любопытный'},{id:'owl',name:'Оули',emoji:'🦉',image:'pet_2.png',desc:'Мудрый ночной помощник'}];
+let chosenPet='fox';
+let total=25*60,remaining=total,interval=null,running=false;
+$('today').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+function localDateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function recordActivity(kind,amount=1){const k=localDateKey();historyData[k] ||= {focus:0,tasks:0,sessions:0};historyData[k][kind]=(historyData[k][kind]||0)+amount;localStorage.setItem('focus_history',JSON.stringify(historyData));}
+const dailyQuestDefs=[
+ {id:'tasks3',icon:'☑️',title:'Маленькие победы',desc:'Заверши 3 задачи за день',goal:3,xp:30,progress:()=>doneToday},
+ {id:'focus25',icon:'⏳',title:'Время для себя',desc:'Сфокусируйся суммарно 25 минут',goal:25,xp:25,progress:()=>focusMinutes},
+ {id:'session1',icon:'🎯',title:'Одна сессия фокуса',desc:'Заверши одну фокус-сессию',goal:1,xp:20,progress:()=>((historyData[todayKey]||{}).sessions||0)}
+];
+let questClaims=JSON.parse(localStorage.getItem('focus_quest_claims')||'{}');
+function renderDailyQuests(){
+ const host=$('dailyQuests');if(!host)return;
+ const day=localDateKey();questClaims[day] ||= [];
+ host.innerHTML=dailyQuestDefs.map(q=>{const n=Math.min(q.goal,q.progress()),claimed=questClaims[day].includes(q.id),done=n>=q.goal;
+ return `<div class="quest-row"><div class="quest-icon">${q.icon}</div><div class="quest-info"><b>${q.title}</b><small>${claimed?'Выполнено · награда получена':q.desc+' · '+n+'/'+q.goal}</small></div><div class="quest-reward">${claimed?'<span class="quest-check">✓</span>':'+'+q.xp+' XP'}</div></div>`}).join('');
+}
+function updateDailyQuests(){
+ const day=localDateKey();questClaims[day] ||= [];
+ let earned=[];
+ dailyQuestDefs.forEach(q=>{if(q.progress()>=q.goal&&!questClaims[day].includes(q.id)){questClaims[day].push(q.id);earned.push(q)}});
+ localStorage.setItem('focus_quest_claims',JSON.stringify(questClaims));
+ renderDailyQuests();
+ earned.forEach(q=>addXP(q.xp,'задание «'+q.title+'»'));
+}
+function addXP(amount,reason){const before=levelInfo().level;xpData.xp+=amount;localStorage.setItem('focus_xp',JSON.stringify(xpData));renderPet();if(levelInfo().level>before){petAnimate('happy');$('petWidget').classList.add('level-up');setTimeout(()=>$('petWidget').classList.remove('level-up'),1500);showPetToast('Новый уровень! Питомец подрос! 🌟')}if($('stats').classList.contains('active'))renderStats();if(reason)showPetToast(`+${amount} XP · ${reason}`)}
+function levelInfo(){const level=Math.floor(xpData.xp/100)+1;return {level,into:xpData.xp%100,remaining:100-(xpData.xp%100)}}
+function save(){localStorage.setItem('focus_tasks',JSON.stringify(tasks));}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(id==='tasks')renderTasks();if(id==='home')renderHome();if(id==='shop'){renderRewards();renderThemeShop()}if(id==='stats')renderStats();window.scrollTo(0,0)}
+function taskHTML(t){return `<div class="task"><button class="check ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</button><span class="task-name ${t.done?'done':''}">${escapeHTML(t.name)}</span><span class="tag">${t.done?'Готово':'В планах'}</span></div>`}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTasks(){$('taskList').innerHTML=tasks.length?tasks.map(taskHTML).join(''):'<div class="empty">Пока нет задач. Добавь первую небольшую цель ✨</div>';renderDailyQuests()}
+function renderHome(){let open=tasks.filter(t=>!t.done).slice(0,3);$('homeTasks').innerHTML=open.length?open.map(taskHTML).join(''):'<div class="empty">Здесь появятся твои задачи. Добавь первую!</div>';$('focusStat').textContent=focusMinutes+' мин';$('doneStat').textContent=doneToday;renderPet()}
+function addTask(){let v=$('taskInput').value.trim();if(!v)return;tasks.unshift({id:String(Date.now()),name:v,done:false});$('taskInput').value='';save();renderTasks();renderHome()}
+function toggleTask(id){let t=tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;if(t.done){doneToday++;localStorage.setItem('focus_done_'+todayKey,doneToday);if(!t.rewarded){recordActivity('tasks',1);addXP(15,'за задачу');petReact('Ура! Ещё одна победа! 🎉');t.rewarded=true}}else{doneToday=Math.max(0,doneToday-1);localStorage.setItem('focus_done_'+todayKey,doneToday)}save();updateDailyQuests();renderTasks();renderHome()}
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+function setMinutes(m,el){if(running)return;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));el.classList.add('active');total=m*60;remaining=total;drawTimer()}
+function drawTimer(){let m=Math.floor(remaining/60),s=remaining%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('ring').style.setProperty('--progress',((total-remaining)/total*100)+'%')}
+function toggleTimer(){if(running){clearInterval(interval);running=false;$('startBtn').textContent='Продолжить';$('timerStatus').textContent='ПАУЗА';return}running=true;$('startBtn').textContent='Пауза';$('timerStatus').textContent='ИДЁТ ФОКУС';interval=setInterval(()=>{remaining--;drawTimer();if(remaining<=0){clearInterval(interval);running=false;let mins=Math.round(total/60);focusMinutes+=mins;localStorage.setItem('focus_minutes_'+todayKey,focusMinutes);recordActivity('focus',mins);recordActivity('sessions',1);addXP(Math.max(5,mins),'за фокус-сессию');updateDailyQuests();petReact('Отличная концентрация! ✨');$('startBtn').textContent='Начать снова';$('timerStatus').textContent='СЕССИЯ ЗАВЕРШЕНА';renderHome();if('vibrate'in navigator)navigator.vibrate([150,80,150]);}},1000)}
+function resetTimer(){clearInterval(interval);running=false;remaining=total;$('startBtn').textContent='Начать';$('timerStatus').textContent='ГОТОВ К ФОКУСУ';drawTimer()}
+
+function renderStats(){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=localDateKey(d);days.push({key,label:new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(d).replace('.',''),...(historyData[key]||{})})}const focus=days.reduce((a,d)=>a+(d.focus||0),0),tasksDone=days.reduce((a,d)=>a+(d.tasks||0),0),sessions=days.reduce((a,d)=>a+(d.sessions||0),0),active=days.filter(d=>(d.focus||0)+(d.tasks||0)>0).length; $('weekFocus').textContent=focus+' мин';$('weekTasks').textContent=tasksDone;$('weekSessions').textContent=sessions;$('weekDays').textContent=active+'/7';const max=Math.max(30,...days.map(d=>d.focus||0));$('weekChart').innerHTML=days.map(d=>`<div class="chart-col"><div class="chart-bar" title="${d.focus||0} мин" style="height:${Math.max(4,(d.focus||0)/max*100)}%"></div><span>${d.label}</span></div>`).join('');$('productivityText').textContent=focus||tasksDone?`За последние 7 дней ты уделил(а) фокусу ${focus} минут и завершил(а) ${tasksDone} задач. ${active>=5?'Здорово получается поддерживать регулярность!': 'Попробуй выбрать небольшой ежедневный ориентир — регулярность важнее идеального графика.'}`:'Пока мало данных для выводов. Добавляй задачи и проводи фокус-сессии — статистика заполнится автоматически.';const l=levelInfo();$('levelLabel').textContent='Уровень '+l.level;$('xpLabel').textContent=xpData.xp+' XP';$('xpBar').style.width=l.into+'%';$('xpNext').textContent=`До следующего уровня: ${l.remaining} XP`}
+const petWardrobe=[{id:'none',icon:'✨',name:'Без наряда',level:1},{id:'cap',icon:'🧢',name:'Кепка',level:2},{id:'bow',icon:'🎀',name:'Бантик',level:3},{id:'crown',icon:'👑',name:'Корона',level:5},{id:'scarf',icon:'🧣',name:'Шарфик',level:7},{id:'star',icon:'🌟',name:'Звёздочка',level:10}];
+function petStage(level){return level>=30?'Максимальная эволюция':level>=20?'Взрослый':level>=10?'Подросток':level>=5?'Подрастает':'Малыш'}
+function petOutfit(){return petWardrobe.find(x=>x.id===(petData&&petData.outfit))||petWardrobe[0]}
+function petImgHTML(p,size='100%'){const src='./'+p.image+'?v=4';return `<img src="${src}" alt="${p.name}" style="width:${size};height:${size};object-fit:contain" onerror="this.onerror=null;this.outerHTML='<span class=\\'pet-fallback\\'>${p.emoji}</span>'">`}
+function renderPet(){
+ if(!petData){$('petWidget').style.display='none';return}
+ $('petWidget').style.display='flex';
+ const p=pets.find(x=>x.id===petData.id)||pets[0],l=levelInfo();
+ const stage=l.level>=30?'legend':l.level>=20?'adult':l.level>=10?'teen':l.level>=5?'growing':'baby';
+ // Питомец начинает совсем маленьким; каждый рубеж открывает заметно большую форму.
+ const size=l.level>=30?98:l.level>=20?82:l.level>=10?68:l.level>=5?54:44;
+ const w=$('petWidget');w.dataset.stage=stage;w.dataset.pet=p.id;
+ const outfit=petOutfit();
+ $('petFace').innerHTML=petImgHTML(p)+(outfit.id!=='none'?`<span class="pet-accessory outfit-${outfit.id}" aria-hidden="true">${outfit.icon}</span>`:'');
+ $('petFace').style.width=size+'px';$('petFace').style.height=size+'px';$('petFace').style.setProperty('--pet-size',size+'px');
+ $('petLevel').textContent='ур. '+l.level;
+ $('petAccessory').textContent='';
+ $('petNameplate').textContent='Твой '+p.name;
+ const profileSize=Math.min(112,size+18);$('profilePetFace').dataset.pet=p.id;$('profilePetFace').innerHTML=petImgHTML(p,profileSize+'px');
+ $('profilePetName').textContent=p.name;$('profileLevel').textContent='Уровень '+l.level+' · '+petStage(l.level);
+ $('profileXpText').textContent=l.into+' / 100 XP';$('profileXpBar').style.width=l.into+'%';
+ $('profileGrowthHint').textContent=l.remaining+' XP до следующего уровня · '+(l.level<5?'крошечный малыш только начинает расти':l.level<10?'малыш становится заметно крупнее':l.level<20?'появляются новые черты характера':l.level<30?'питомец почти достиг взрослой формы':'открыта максимальная эволюция');
+ renderPetOutfits();
+}
+function renderPetOutfits(){if(!$('petOutfits'))return;const l=levelInfo();$('petOutfits').innerHTML=petWardrobe.map(o=>`<button class="pet-outfit ${petOutfit().id===o.id?'equipped':''}" ${l.level<o.level?'disabled':''} onclick="equipPet('${o.id}')"><span class="outfit-icon">${o.icon}</span><b>${o.name}</b><small class="muted" style="display:block">${l.level<o.level?'Уровень '+o.level:o.id===petOutfit().id?'Надето':'Надеть'}</small></button>`).join('')}
+function equipPet(id){const o=petWardrobe.find(x=>x.id===id);if(!o||levelInfo().level<o.level)return;petData.outfit=id;localStorage.setItem('focus_pet',JSON.stringify(petData));renderPet();petReact('Мне очень идёт! 💜')}
+function openPetProfile(){if(!petData)return;renderPet();$('petProfile').classList.add('open')}
+function closePetProfile(){$('petProfile').classList.remove('open')}
+function showPetToast(msg){const el=$('petToast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function petAnimate(action){const w=$('petWidget');w.classList.remove('action-happy','action-sleep','action-curious','action-play');void w.offsetWidth;w.classList.add('action-'+action);setTimeout(()=>w.classList.remove('action-'+action),action==='sleep'?9000:2600)}
+function petReact(msg){if(!petData)return;$('petBubble').textContent=msg;$('petWidget').classList.add('talk');petAnimate('happy');setTimeout(()=>$('petWidget').classList.remove('talk'),3200)}
+function petTalk(){if(!petData)return;openPetProfile();petReact('Привет! Загляни в мой профиль — я расту благодаря тебе! 🌱')}
+let petIdleTimer=0;
+setInterval(()=>{if(!petData||document.visibilityState!=='visible'||$('petProfile').classList.contains('open')||$('petModal').classList.contains('open'))return;const actions=[['curious','Что там интересного? 👀'],['play','Хи-хи! Немного подвигаться!'],['sleep','*сладко зевает* 😴'],['happy','Я рядом, продолжай в своём темпе 💜']];const a=actions[Math.floor(Math.random()*actions.length)];petAnimate(a[0]);if(Math.random()<.45)petReact(a[1]);},18000);
+
+function openPetPicker(){let selected='';$('petChoices').innerHTML=pets.map(p=>`<button class="pet-choice" data-pet="${p.id}" onclick="selectPet('${p.id}')"><img class="emoji" src="./${p.image}?v=4" alt="${p.name}" onerror="this.onerror=null;this.outerHTML='${p.emoji}'"><b>${p.name}</b><small>${p.desc}</small></button>`).join('');window._petChoice='';$('petModal').classList.add('open');}
+function selectPet(id){window._petChoice=id;document.querySelectorAll('.pet-choice').forEach(x=>x.classList.toggle('selected',x.dataset.pet===id));$('choosePetBtn').disabled=false}
+function confirmPet(){if(!window._petChoice)return;petData={id:window._petChoice,accessories:[],outfit:'none'};localStorage.setItem('focus_pet',JSON.stringify(petData));$('petModal').classList.remove('open');renderPet();petReact('Привет! Давай расти и учиться вместе! 💜');}
+function updateQuizProgress(){let n=Object.keys(answers).length;$('quizCount').textContent=n+'/25';$('quizProgress').style.width=(n/25*100)+'%'}
+document.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{let q=b.dataset.q;answers[q]=b.dataset.v;document.querySelectorAll(`.option[data-q="${q}"]`).forEach(x=>x.classList.remove('selected'));b.classList.add('selected');updateQuizProgress();$('quizResult').innerHTML=''}));
+function resetQuiz(){answers={};document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));$('quizResult').innerHTML='';updateQuizProgress()}
+function showResult(){
+ if(Object.keys(answers).length<25){$('quizResult').innerHTML='<p class="muted small" style="margin-top:12px">Ответь на все 25 вопросов — прогресс уже показывает, сколько осталось.</p>';return}
+ let counts={unclear:0,fear:0,distraction:0,tired:0};Object.values(answers).forEach(v=>counts[v]++);
+ let labels={unclear:'Неясность задачи',fear:'Страх ошибки и перфекционизм',distraction:'Отвлечения',tired:'Усталость и перегрузка'};
+ let tips={unclear:'Перед началом запиши один конкретный первый шаг. Если задача всё ещё кажется большой — раздели её на короткие действия.',fear:'Попробуй начать с чернового варианта. На первом этапе задача — продвинуться, а не сделать всё идеально.',distraction:'Выбери одно дело, убери лишние уведомления и договорись с собой о коротком отрезке работы.',tired:'Уменьши список до одного приоритета и запланируй паузу. Отдых помогает поддерживать внимание.'};
+ let sorted=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ let max=counts[sorted[0]],top=sorted.filter(k=>counts[k]===max);
+ let rows=sorted.map(k=>`<div class="score-row"><div><span>${labels[k]}</span><b>${counts[k]}/25</b></div><div class="bar"><i style="width:${counts[k]/25*100}%"></i></div></div>`).join('');
+ $('quizResult').innerHTML=`<div class="result"><div class="small muted">ЧТО ВЫДЕЛИЛОСЬ В ОТВЕТАХ</div><h2 style="margin:6px 0">${top.map(k=>labels[k]).join(' · ')}</h2><p class="small">Это не диагноз, а подсказка для самонаблюдения. Часто на концентрацию влияет сразу несколько факторов.</p><div style="margin-top:16px">${rows}</div><h2 style="margin:18px 0 6px">Что можно попробовать</h2>${top.map(k=>`<p class="small" style="margin:7px 0">• ${tips[k]}</p>`).join('')}<p class="small muted" style="margin-top:12px">Выбери один небольшой эксперимент на сегодня — не обязательно менять всё сразу.</p></div>`
+}
+
+
+// Ежедневные награды и бесконечная серия посещений
+const localDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+let rewardData=JSON.parse(localStorage.getItem('focus_rewards')||'{"coins":0,"streak":0,"lastVisit":"","claimed":""}');
+function dayDiff(a,b){if(!a||!b)return 999;const [ay,am,ad]=a.split('-').map(Number),[by,bm,bd]=b.split('-').map(Number);return Math.round((Date.UTC(by,bm-1,bd)-Date.UTC(ay,am-1,ad))/86400000)}
+function saveRewards(){localStorage.setItem('focus_rewards',JSON.stringify(rewardData))}
+function syncVisit(){const today=localDay(),diff=dayDiff(rewardData.lastVisit,today);if(rewardData.lastVisit!==today){rewardData.streak=diff===1?rewardData.streak+1:1;rewardData.lastVisit=today;saveRewards()}renderRewards()}
+function todayReward(){return 10+(rewardData.streak>0&&rewardData.streak%7===0?20:0)}
+function claimDaily(){const today=localDay();if(rewardData.claimed===today)return;const amount=todayReward();rewardData.coins+=amount;rewardData.claimed=today;saveRewards();renderRewards()}
+const themes=[
+ {id:'lavender',name:'Лавандовый',desc:'Спокойная классика',cost:0,vars:['#f6f4fb','#8667dc','#eee9ff'],emoji:'☁️'},
+ {id:'ocean',name:'Океан',desc:'Свежий прохладный тон',cost:60,vars:['#eef7fb','#368eaa','#dff2f7'],emoji:'🌊'},
+ {id:'mint',name:'Мята',desc:'Лёгкое зелёное настроение',cost:90,vars:['#eff8f2','#399b78','#def2e7'],emoji:'🌿'},
+ {id:'sunset',name:'Закат',desc:'Тёплые персиковые оттенки',cost:120,vars:['#fff4ef','#d87961','#ffe6dc'],emoji:'🌅'},
+ {id:'night',name:'Ночная',desc:'Мягкая тёмная тема',cost:150,vars:['#211f30','#aa91f1','#39344c'],emoji:'🌙'}
+];
+let ownedThemes=JSON.parse(localStorage.getItem('focus_themes')||'["lavender"]');let activeTheme=localStorage.getItem('focus_active_theme')||'lavender';
+function applyTheme(id){const t=themes.find(x=>x.id===id);if(!t)return;activeTheme=id;localStorage.setItem('focus_active_theme',id);const root=document.documentElement;root.style.setProperty('--bg',t.vars[0]);root.style.setProperty('--purple',t.vars[1]);root.style.setProperty('--purple2',id==='night'?'#c0aff8':t.vars[1]);root.style.setProperty('--pale',t.vars[2]);root.style.setProperty('--ink',id==='night'?'#f5f1ff':'#29263a');root.style.setProperty('--card',id==='night'?'#302c40':'#fff');root.style.setProperty('--line',id==='night'?'#49435d':'#eeeaf5');root.style.setProperty('--muted',id==='night'?'#b7aecb':'#8b879b');root.style.setProperty('--page-gradient',`linear-gradient(180deg,${t.vars[0]},${t.vars[0]})`);root.style.setProperty('--accent-gradient',`linear-gradient(135deg,${t.vars[1]},${id==='night'?'#c0aff8':t.vars[1]})`);root.style.setProperty('--accent-shadow',`color-mix(in srgb,${t.vars[1]} 22%,transparent)`);document.body.style.color=id==='night'?'#f5f1ff':'';const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=t.vars[0];renderThemeShop()}
+function buyTheme(id){const t=themes.find(x=>x.id===id);if(!t)return;if(!ownedThemes.includes(id)){if(rewardData.coins<t.cost){alert('Пока не хватает фокус-коинов. Заходи каждый день — серия продолжается!');return}rewardData.coins-=t.cost;ownedThemes.push(id);localStorage.setItem('focus_themes',JSON.stringify(ownedThemes));saveRewards()}applyTheme(id);renderRewards()}
+function renderThemeShop(){$('themeShop').innerHTML=themes.map(t=>{const owned=ownedThemes.includes(t.id),active=activeTheme===t.id;return `<div class="theme-card"><div class="theme-preview" style="background:${t.vars[0]};border-color:${t.vars[2]}"><span style="background:${t.vars[1]}"></span><span style="background:${t.vars[2]}"></span><span style="background:${t.vars[1]};opacity:.45"></span></div><div class="theme-title">${t.emoji} ${t.name}</div><div class="small muted">${t.desc}</div><button class="${active?'secondary':'primary'} theme-buy" onclick="${owned?`applyTheme('${t.id}')`:`buyTheme('${t.id}')`}">${active?'Применена':owned?'Применить':`Купить · ${t.cost} ◈`}</button></div>`}).join('')}
+function renderRewards(){const today=localDay(),claimed=rewardData.claimed===today,amount=todayReward();['coinValue','homeCoins'].forEach(id=>{if($(id))$(id).textContent=rewardData.coins});['streakValue','homeStreak'].forEach(id=>{if($(id))$(id).textContent=rewardData.streak});if($('rewardValue'))$('rewardValue').textContent='+'+amount;if($('dailyMessage'))$('dailyMessage').textContent=claimed?'Награда уже получена. Возвращайся завтра за следующей!':`Сегодня можно забрать ${amount} фокус-коинов.`;if($('claimBtn')){$('claimBtn').disabled=claimed;$('claimBtn').textContent=claimed?'✓ Награда получена':`Забрать награду · +${amount} ◈`;}}
+
+document.querySelectorAll('.question').forEach((q,i)=>q.style.setProperty('--q-index',i));
+if(!historyData[todayKey]){historyData[todayKey]={focus:focusMinutes,tasks:doneToday,sessions:0};localStorage.setItem('focus_history',JSON.stringify(historyData))}syncVisit();applyTheme(activeTheme);renderDailyQuests();renderTasks();renderHome();drawTimer();renderPet();if(!petData)openPetPicker();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
