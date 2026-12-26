@@ -5,5 +5,17 @@
   "display": "standalone",
   "background_color": "#f6f4fb",
   "theme_color": "#f4f0ff",
-  "description": "Планирование задач, концентрация и самонаблюдение."
+  "description": "Планирование задач, концентрация и самонаблюдение.",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
